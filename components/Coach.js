@@ -33,34 +33,34 @@ export default function Coach({ s, update }) {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed right-4 bottom-4 z-30 flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper shadow-lg hover:bg-black"
+        className="press fixed right-4 bottom-4 z-30 flex items-center gap-2 rounded-full bg-marker px-5 py-3 text-sm font-bold text-ink"
         aria-expanded={open}
       >
-        {open ? "Close coach" : "Ask your coach"}
+        <span aria-hidden className={`inline-block transition-transform duration-300 ${open ? "rotate-45" : ""}`}>{open ? "+" : "✦"}</span>{open ? "Close coach" : "Ask your coach"}
       </button>
       {open && (
-        <div className="rise fixed right-4 bottom-20 z-30 flex h-[70vh] max-h-[560px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-xl">
-          <div className="border-b border-line px-4 py-3">
-            <p className="font-display text-lg">Pathwise coach</p>
-            <p className="text-xs text-muted">Knows your profile, gaps and progress.</p>
+        <div className="unfold sheet fixed right-4 bottom-20 z-30 flex h-[70vh] max-h-[560px] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden">
+          <div className="border-b-2 border-ink bg-ink px-4 py-3 text-paper">
+            <p className="font-display text-xl font-bold">Pathwise coach</p>
+            <p className="text-xs text-paper/60">Knows your profile, gaps and progress.</p>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
             {chat.length === 0 && (
               <div className="space-y-2">
                 <p className="text-muted">Ask anything about your career plan. Try:</p>
                 {STARTERS.map((q) => (
-                  <button key={q} onClick={() => send(q)} className="block w-full rounded-xl border border-line px-3 py-2 text-left hover:border-accent">
+                  <button key={q} onClick={() => send(q)} className="block w-full rounded-xl border-2 border-ink/20 px-3 py-2 text-left transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-marker-soft">
                     {q}
                   </button>
                 ))}
               </div>
             )}
             {chat.map((m, i) => (
-              <div key={i} className={`max-w-[85%] rounded-2xl px-3 py-2 whitespace-pre-wrap ${m.role === "user" ? "ml-auto bg-accent text-white" : "bg-paper"}`}>
+              <div key={i} className={`bubble-in max-w-[85%] rounded-2xl border-2 border-ink px-3 py-2 whitespace-pre-wrap ${m.role === "user" ? "ml-auto rounded-br-sm bg-accent text-white" : "rounded-bl-sm bg-paper"}`}>
                 {m.text}
               </div>
             ))}
-            {loading && <div className="w-fit rounded-2xl bg-paper px-3 py-2 text-muted">Thinking…</div>}
+            {loading && <div className="bubble-in dot-typing w-fit rounded-2xl rounded-bl-sm border-2 border-ink bg-paper px-3 py-2.5" aria-label="Coach is typing"><span /><span /><span /></div>}
             {error && <div className="text-xs text-danger">{error}</div>}
             <div ref={end} />
           </div>
@@ -69,10 +69,10 @@ export default function Coach({ s, update }) {
               e.preventDefault();
               send();
             }}
-            className="flex gap-2 border-t border-line p-3"
+            className="flex gap-2 border-t-2 border-ink p-3"
           >
             <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask your coach…" />
-            <button className="rounded-full bg-accent px-4 text-sm text-white disabled:opacity-50" disabled={!text.trim() || loading}>
+            <button className="press rounded-full bg-accent px-4 text-sm font-semibold text-white" disabled={!text.trim() || loading}>
               Send
             </button>
           </form>

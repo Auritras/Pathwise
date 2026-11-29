@@ -26,61 +26,69 @@ export default function GapAnalysis({ s, update }) {
 
   return (
     <div>
-      <SectionHeader eyebrow={`Step 4 · Gap analysis · ${role.role}`} title={a.headline} />
+      <SectionHeader eyebrow={`Step 3 · Gap analysis · ${role.role}`} title={a.headline} />
 
-      <div className="grid gap-4 md:grid-cols-[auto_1fr]">
-        <Card className="flex flex-col items-center justify-center gap-2 text-center md:w-56">
-          <Ring value={a.readiness} label="role readiness" />
+      <div className="grid gap-5 md:grid-cols-[auto_1fr]">
+        <Card i={0} className="flex flex-col items-center justify-center gap-2 text-center md:w-60">
+          <Ring value={a.readiness} size={140} label="role readiness" />
           <p className="text-xs text-muted">Based on your quiz + profile</p>
         </Card>
-        <Card>
-          <p className="mb-1 text-xs font-medium text-accent">Pathwise insight</p>
-          <p className="mb-4">{a.insight}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <Card i={1}>
+          <p className="mb-2 inline-block rounded-md bg-marker px-2 py-0.5 text-[11px] font-extrabold">PATHWISE INSIGHT</p>
+          <p className="mb-5 text-[15px] font-medium leading-relaxed">{a.insight}</p>
+          <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs font-medium text-muted">Strengths</p>
-              <ul className="space-y-1.5 text-sm">{a.strengths.map((x) => <li key={x}>✓ {x}</li>)}</ul>
+              <p className="mb-2 text-xs font-bold text-olive">STRENGTHS</p>
+              <ul className="space-y-1.5 text-sm">
+                {a.strengths.map((x, i) => (
+                  <li key={x} className="deal-in flex gap-2" style={{ "--i": i + 3 }}><span className="font-bold text-olive">✓</span>{x}</li>
+                ))}
+              </ul>
             </div>
             <div>
-              <p className="mb-2 text-xs font-medium text-muted">Biggest gaps</p>
-              <ol className="space-y-1.5 text-sm">{a.gaps.map((x, i) => <li key={x}><span className="font-semibold text-danger">{i + 1}.</span> {x}</li>)}</ol>
+              <p className="mb-2 text-xs font-bold text-danger">BIGGEST GAPS</p>
+              <ol className="space-y-1.5 text-sm">
+                {a.gaps.map((x, i) => (
+                  <li key={x} className="deal-in flex gap-2" style={{ "--i": i + 5 }}><span className="font-bold text-danger">{i + 1}.</span>{x}</li>
+                ))}
+              </ol>
             </div>
           </div>
         </Card>
       </div>
 
-      <Card className="mt-4">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-xl">You now vs. what the role needs</h2>
-          <div className="flex items-center gap-4 text-xs text-muted">
-            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-accent" /> You now</span>
-            <span className="flex items-center gap-1.5"><i className="h-2.5 w-0.5 bg-ink" /> Entry-level need</span>
+      <Card i={2} className="mt-5">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-2xl font-bold">You now vs. what the role needs</h2>
+          <div className="flex items-center gap-4 text-xs font-medium text-muted">
+            <span className="flex items-center gap-1.5"><i className="h-3 w-3 rounded-full border-2 border-ink bg-accent" /> You now</span>
+            <span className="flex items-center gap-1.5"><i className="h-3.5 w-[3px] bg-ink" /> Entry-level need</span>
           </div>
         </div>
-        <div className="grid gap-4">
-          {sorted.map((sk) => (
+        <div className="grid gap-5">
+          {sorted.map((sk, i) => (
             <div key={sk.name}>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">{sk.name}</span>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold">{sk.name}</span>
                 <Tag tone={sk.status === "strong" ? "good" : sk.status === "developing" ? "warn" : "bad"}>{sk.status}</Tag>
               </div>
-              <div className="relative h-2.5 rounded-full bg-line">
+              <div className="relative h-3.5 rounded-full border-2 border-ink bg-paper">
                 <div
-                  className={`h-full rounded-full ${sk.current >= sk.required ? "bg-accent" : sk.current > 0 ? "bg-marker" : "bg-danger/60"}`}
-                  style={{ width: `${Math.max(3, (sk.current / 5) * 100)}%` }}
+                  className={`bar-grow h-full rounded-full ${sk.current > 0 ? "bg-accent" : "bg-danger"}`}
+                  style={{ width: `${Math.max(4, (sk.current / 5) * 100)}%`, "--i": i }}
                 />
-                <div className="absolute -top-1 h-4.5 w-0.5 bg-ink" style={{ left: `${(sk.required / 5) * 100}%` }} />
+                <div className="pin-drop absolute -top-1.5 -bottom-1.5 w-[4px] rounded bg-ink" style={{ left: `calc(${(sk.required / 5) * 100}% - 2px)`, "--i": i }} />
               </div>
-              <p className="mt-1 text-xs text-muted">{sk.current}/5 → need {sk.required}/5 · {sk.evidence}</p>
+              <p className="mt-1.5 text-xs text-muted"><b className="text-ink">{sk.current}/5 → need {sk.required}/5</b> · {sk.evidence}</p>
             </div>
           ))}
         </div>
       </Card>
 
-      <Card className="mt-4 flex flex-wrap items-center justify-between gap-4 bg-ink text-paper">
-        <div>
-          <p className="text-xs text-paper/60">Your next step this week</p>
-          <p className="font-display text-lg">{a.nextStep}</p>
+      <Card i={3} className="mt-5 flex flex-wrap items-center justify-between gap-4 bg-ink text-paper">
+        <div className="max-w-xl">
+          <p className="text-xs font-bold text-marker">YOUR NEXT STEP THIS WEEK</p>
+          <p className="mt-1 font-display text-xl font-semibold">{a.nextStep}</p>
         </div>
         <Button variant="soft" onClick={buildPlan}>{s.plan ? "View my roadmap →" : "Build my roadmap →"}</Button>
       </Card>

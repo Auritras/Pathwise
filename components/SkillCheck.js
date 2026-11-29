@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, Card, ErrorBox, Meter, Rich, SectionHeader, Tag, Thinking, useAI } from "./ui";
+import { Button, Card, CountUp, ErrorBox, Meter, Rich, SectionHeader, Tag, Thinking, useAI } from "./ui";
 
 // Flow: confidence self-rating → AI-written quiz → results → AI gap analysis.
 export default function SkillCheck({ s, update, go }) {
@@ -48,7 +48,7 @@ export default function SkillCheck({ s, update, go }) {
   };
 
   const header = (
-    <SectionHeader eyebrow={`Step 3 · Assess · ${role.role}`} title="Let's see what you really know">
+    <SectionHeader eyebrow={`Step 2 · Assess · ${role.role}`} title="Let's see what you really know">
       Self-assessment alone is unreliable. Rate your confidence, then take a short AI-written skill check — Pathwise compares the two.
     </SectionHeader>
   );
@@ -57,8 +57,8 @@ export default function SkillCheck({ s, update, go }) {
     return (
       <div>
         {header}
-        <Card>
-          <h2 className="mb-1 font-display text-xl">How confident are you in each skill?</h2>
+        <Card i={0}>
+          <h2 className="mb-1 font-display text-2xl font-bold">How confident are you in each skill?</h2>
           <p className="mb-5 text-sm text-muted">1 = never touched it, 5 = could teach it.</p>
           <div className="grid gap-3">
             {role.keySkills.map((k) => (
@@ -69,7 +69,7 @@ export default function SkillCheck({ s, update, go }) {
                     <button
                       key={n}
                       onClick={() => setConf((c) => ({ ...c, [k]: n }))}
-                      className={`h-8 w-8 rounded-full border text-sm ${conf[k] === n ? "border-accent bg-accent text-white" : conf[k] > n ? "border-accent-soft bg-accent-soft" : "border-line"}`}
+                      className={`h-9 w-9 rounded-full border-2 text-sm font-bold transition-all duration-200 ${conf[k] === n ? "pop border-ink bg-accent text-white shadow-[2px_2px_0_0_var(--color-ink)]" : conf[k] > n ? "border-ink bg-accent-soft" : "border-ink/25 bg-card hover:-translate-y-0.5 hover:border-ink"}`}
                     >
                       {n}
                     </button>
@@ -117,14 +117,14 @@ export default function SkillCheck({ s, update, go }) {
     return (
       <div>
         {header}
-        <Card>
+        <Card key={idx} className="deal-in">
           <div className="mb-4 flex items-center justify-between text-xs text-muted">
-            <span>Question {idx + 1} of {s.quiz.length}</span>
+            <span className="font-display text-base font-bold text-ink">Question {idx + 1}<span className="text-muted"> / {s.quiz.length}</span></span>
             <span className="flex gap-1.5"><Tag>{q.skill}</Tag><Tag tone={q.level === "hard" ? "bad" : q.level === "medium" ? "warn" : "good"}>{q.level}</Tag></span>
           </div>
-          <Meter value={idx} max={s.quiz.length} />
-          <h2 className="mt-5 mb-4 text-lg font-medium whitespace-pre-wrap"><Rich text={q.question} /></h2>
-          <div className="grid gap-2">
+          <Meter value={idx + (answered ? 1 : 0)} max={s.quiz.length} />
+          <h2 className="mt-5 mb-5 font-display text-xl font-semibold whitespace-pre-wrap"><Rich text={q.question} /></h2>
+          <div className="grid gap-2.5">
             {q.options.map((o, i) => {
               const state = !answered ? "idle" : i === q.answer ? "right" : i === picked ? "wrong" : "idle";
               return (
@@ -132,19 +132,23 @@ export default function SkillCheck({ s, update, go }) {
                   key={i}
                   disabled={answered}
                   onClick={() => setPicked(i)}
-                  className={`rounded-xl border px-4 py-3 text-left text-sm whitespace-pre-wrap transition-colors ${
-                    state === "right" ? "border-accent bg-accent-soft" : state === "wrong" ? "border-danger bg-danger-soft" : "border-line hover:border-accent"
+                  style={{ "--i": i + 1 }}
+                  className={`deal-in flex items-start gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm whitespace-pre-wrap transition-all duration-200 ${
+                    state === "right" ? "pop border-ink bg-accent-soft shadow-[3px_3px_0_0_var(--color-ink)]" : state === "wrong" ? "shake border-danger bg-danger-soft" : answered ? "border-ink/15 opacity-60" : "border-ink/20 bg-card hover:-translate-y-0.5 hover:border-ink hover:shadow-[3px_3px_0_0_var(--color-ink)]"
                   }`}
                 >
-                  <span className="mr-2 font-semibold text-muted">{"ABCD"[i]}</span>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink text-xs font-bold ${state === "right" ? "bg-accent text-white" : state === "wrong" ? "bg-danger text-white" : "bg-paper"}`}>{state === "right" ? "✓" : state === "wrong" ? "✕" : "ABCD"[i]}</span>
                   <Rich text={o} />
                 </button>
               );
             })}
           </div>
           {answered && (
-            <div className="rise mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted">{picked === q.answer ? "Correct. " : "Not quite. "}<Rich text={q.explain} /></p>
+            <div className="drop-in mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line pt-4">
+              <p className="flex-1 text-sm text-muted">
+                <span className={`stamp mr-2 inline-block rounded-md border-2 px-1.5 text-xs font-extrabold ${picked === q.answer ? "border-accent text-accent" : "border-danger text-danger"}`}>{picked === q.answer ? "CORRECT" : "NOT QUITE"}</span>
+                <Rich text={q.explain} />
+              </p>
               <Button onClick={next}>{idx + 1 < s.quiz.length ? "Next →" : "See results →"}</Button>
             </div>
           )}
@@ -167,11 +171,11 @@ export default function SkillCheck({ s, update, go }) {
   return (
     <div>
       {header}
-      <Card>
+      <Card i={0}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm text-muted">You scored</p>
-            <p className="font-display text-4xl">{score}<span className="text-xl text-muted"> / {total}</span></p>
+            <p className="font-display text-6xl font-extrabold"><CountUp value={score} /><span className="text-2xl font-medium text-muted"> / {total}</span></p>
           </div>
           <Button
             variant="ghost"
@@ -186,13 +190,13 @@ export default function SkillCheck({ s, update, go }) {
           </Button>
         </div>
         <div className="grid gap-3">
-          {res.map((r) => {
+          {res.map((r, ri) => {
             const c = s.profile.confidence?.[r.skill];
             return (
               <div key={r.skill} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1">
                 <span className="text-sm font-medium">{r.skill}</span>
                 <span className="text-xs text-muted">{r.correct}/{r.total} correct{c ? ` · you rated ${c}/5` : ""}</span>
-                <div className="col-span-2"><Meter value={r.correct} max={r.total} tone={r.correct === r.total ? "accent" : r.correct ? "marker" : "danger"} /></div>
+                <div className="col-span-2"><Meter i={ri} value={r.correct} max={r.total} tone={r.correct === 0 ? "danger" : "accent"} /></div>
               </div>
             );
           })}

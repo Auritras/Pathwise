@@ -1,5 +1,5 @@
 "use client";
-import { Button, Card, Meter, SectionHeader, Tag } from "./ui";
+import { Button, Card, CountUp, Meter, SectionHeader, Tag } from "./ui";
 
 export default function Careers({ s, update, go }) {
   const { match } = s;
@@ -17,21 +17,21 @@ export default function Careers({ s, update, go }) {
 
   return (
     <div>
-      <SectionHeader eyebrow="Step 2 · Discover" title="Career paths that fit you">
+      <SectionHeader eyebrow="Step 1 · Discover" title="Career paths that fit you">
         {match.summary}
       </SectionHeader>
 
       <div className="grid gap-4 md:grid-cols-3">
         {match.careers.map((c, i) => (
-          <Card key={c.role} className={`flex flex-col gap-4 ${s.role?.role === c.role ? "ring-2 ring-accent" : ""}`}>
+          <Card key={c.role} i={i} className={`flex flex-col gap-4 transition-transform duration-200 hover:-translate-y-1 ${s.role?.role === c.role ? "outline-4 outline-offset-4 outline-marker" : ""}`}>
             <div>
               <div className="mb-2 flex items-center justify-between">
-                {i === 0 ? <Tag tone="good">Best match</Tag> : <span />}
-                <span className="font-display text-2xl">{c.fit}<span className="text-sm text-muted">% fit</span></span>
+                {i === 0 ? <span className="stamp rounded-md border-2 border-ink bg-marker px-2 py-0.5 text-[11px] font-extrabold" style={{ animationDelay: "0.6s" }}>BEST MATCH</span> : <span />}
+                <span className="font-display text-3xl font-extrabold"><CountUp value={c.fit} /><span className="text-sm font-medium text-muted">% fit</span></span>
               </div>
-              <h2 className="font-display text-xl">{c.role}</h2>
+              <h2 className="font-display text-2xl font-bold leading-tight">{c.role}</h2>
               <div className="mt-2">
-                <Meter value={c.fit} tone={c.fit >= 60 ? "accent" : "marker"} />
+                <Meter value={c.fit} i={i} />
               </div>
             </div>
             <p className="text-sm">{c.why}</p>

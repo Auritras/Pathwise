@@ -13,17 +13,16 @@ import Coach from "@/components/Coach";
 const KEY = "pathwise:v1";
 
 const STEPS = [
-  { id: "profile", label: "Your profile", unlocked: () => true },
+  { id: "dashboard", label: "Dashboard", unlocked: () => true, home: true },
   { id: "careers", label: "Career paths", unlocked: (s) => !!s.match },
   { id: "skills", label: "Skill check", unlocked: (s) => !!s.role },
   { id: "gaps", label: "Gap analysis", unlocked: (s) => !!s.analysis },
   { id: "roadmap", label: "Roadmap", unlocked: (s) => !!s.plan },
   { id: "projects", label: "Projects", unlocked: (s) => !!s.plan },
-  { id: "dashboard", label: "Progress", unlocked: (s) => !!s.plan },
   { id: "interview", label: "Interview prep", unlocked: (s) => !!s.role },
 ];
 
-const EMPTY = { step: "profile", profile: null, match: null, role: null, quiz: null, answers: null, analysis: null, plan: null, done: {}, replanMsg: "", interview: null, chat: [] };
+const EMPTY = { step: "dashboard", profile: null, match: null, role: null, quiz: null, answers: null, analysis: null, plan: null, done: {}, replanMsg: "", interview: null, chat: [] };
 
 export default function Home() {
   const [s, setS] = useState(EMPTY);
@@ -65,45 +64,64 @@ export default function Home() {
     interview: <Interview {...props} />,
   };
 
+  const activeIdx = STEPS.findIndex((st) => st.id === s.step);
+  const furthest = Math.max(activeIdx, ...STEPS.map((st, i) => (st.unlocked(s) && i < STEPS.length - 1 ? i : 0)));
+
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b-2 border-ink bg-ink text-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <button onClick={() => go("profile")} className="flex items-center gap-2">
+          <button onClick={() => go("dashboard")} className="group flex items-center gap-2.5">
             <Logo />
-            <span className="font-display text-xl">Pathwise</span>
+            <span className="font-display text-2xl font-extrabold tracking-tight">Pathwise</span>
           </button>
           <div className="flex items-center gap-3 text-sm">
-            {s.role && <span className="hidden text-muted sm:inline">Aiming for <b className="text-ink">{s.role.role}</b></span>}
-            {s.profile && (
-              <button onClick={reset} className="text-muted underline-offset-2 hover:text-ink hover:underline">
+            {s.role && (
+              <span key={s.role.role} className="stamp hidden rounded-full border-2 border-marker px-3 py-0.5 text-xs font-semibold text-marker sm:inline">
+                Aiming for {s.role.role}
+              </span>
+            )}
+            {s.match && (
+              <button onClick={reset} className="hidden text-paper/60 underline-offset-2 hover:text-paper hover:underline sm:inline">
                 Start over
               </button>
             )}
+            <ProfileButton s={s} go={go} />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 sm:px-6 lg:hidden">
-          {STEPS.map((st, i) => (
-            <StepPill key={st.id} st={st} i={i} s={s} go={go} />
-          ))}
-        </nav>
       </header>
+      <nav className="sticky top-[58px] z-10 flex gap-2 overflow-x-auto border-b-2 border-ink bg-paper px-4 py-2 lg:hidden">
+        {STEPS.map((st, i) => (
+          <StepPill key={st.id} st={st} i={i} s={s} go={go} />
+        ))}
+      </nav>
 
       <div className="mx-auto flex max-w-6xl gap-8 px-4 py-8 sm:px-6">
-        <aside className="hidden w-52 shrink-0 lg:block">
-          <nav className="sticky top-24 flex flex-col gap-1">
-            {STEPS.map((st, i) => (
-              <StepPill key={st.id} st={st} i={i} s={s} go={go} vertical />
-            ))}
-            <p className="mt-6 px-3 text-xs leading-relaxed text-muted">
+        <aside className="hidden w-56 shrink-0 lg:block">
+          <nav className="sheet sticky top-24 p-3">
+            <p className="px-2 pb-2 text-[11px] font-bold tracking-wide text-muted">YOUR ROUTE</p>
+            <div className="relative">
+              {/* the route line fills as steps unlock */}
+              <span className="absolute top-4 bottom-4 left-[21px] w-[3px] rounded bg-line" />
+              <span
+                className="absolute top-4 left-[21px] w-[3px] rounded bg-accent transition-[height] duration-700 ease-out"
+                style={{ height: `${furthest * 38}px` }}
+              />
+              <div className="relative flex flex-col gap-0.5">
+                {STEPS.map((st, i) => (
+                  <StepPill key={st.id} st={st} i={i} s={s} go={go} vertical />
+                ))}
+              </div>
+            </div>
+            <p className="mt-3 border-t-2 border-dashed border-line px-2 pt-3 text-[11px] leading-relaxed text-muted">
               Your data stays in this browser. AI by Google Gemini.
             </p>
           </nav>
         </aside>
-        <main className="min-w-0 flex-1 pb-24">{ready ? <div key={s.step} className="rise">{views[s.step]}</div> : null}</main>
+        <main className="min-w-0 flex-1 pb-28">{ready ? <div key={s.step} className="page-in">{views[s.step]}</div> : null}</main>
       </div>
 
-      {s.profile && <Coach {...props} />}
+      {s.match && <Coach {...props} />}
     </div>
   );
 }
@@ -115,28 +133,56 @@ function StepPill({ st, i, s, go, vertical }) {
     <button
       disabled={!open}
       onClick={() => go(st.id)}
-      className={`flex shrink-0 items-center gap-2.5 rounded-full px-3 py-1.5 text-left text-sm transition-colors ${
-        active ? "bg-ink text-paper" : open ? "text-ink hover:bg-card" : "cursor-not-allowed text-muted/50"
-      } ${vertical ? "w-full" : ""}`}
+      aria-current={active ? "step" : undefined}
+      className={`flex shrink-0 items-center gap-2.5 rounded-full px-2.5 py-1.5 text-left text-sm font-medium transition-all duration-200 ${
+        active ? "bg-ink text-paper" : open ? "text-ink hover:translate-x-0.5 hover:bg-accent-soft" : "cursor-not-allowed text-muted/50"
+      } ${vertical ? "w-full" : "border-2 border-ink bg-card"}`}
     >
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${
-          active ? "bg-paper text-ink" : open ? "bg-accent-soft text-accent" : "bg-line text-muted"
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-colors duration-300 ${
+          active ? "border-marker bg-marker text-ink" : open ? "border-ink bg-accent text-white" : "border-line bg-card text-muted"
         }`}
       >
-        {i + 1}
+        {st.home ? "⌂" : open && !active ? "✓" : i}
       </span>
       {st.label}
     </button>
   );
 }
 
+/** The student's profile lives apart from the route: an avatar in the header. */
+function ProfileButton({ s, go }) {
+  const name = s.profile?.name?.trim();
+  const initials = name ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : null;
+  const active = s.step === "profile";
+  return (
+    <button
+      onClick={() => go("profile")}
+      aria-label={name ? `Your profile: ${name}` : "Set up your profile"}
+      title="Your profile"
+      className={`flex items-center gap-2 rounded-full border-2 py-0.5 pr-3 pl-0.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
+        active ? "border-marker bg-marker text-ink" : "border-paper/30 text-paper hover:border-marker"
+      }`}
+    >
+      <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 font-display text-sm font-extrabold ${active ? "border-ink bg-ink text-marker" : "border-paper bg-accent text-white"}`}>
+        {initials || (
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden>
+            <circle cx="10" cy="7" r="3.5" />
+            <path d="M3 17.5c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5z" />
+          </svg>
+        )}
+      </span>
+      <span className="hidden sm:inline">{name ? "Profile" : "Set up profile"}</span>
+    </button>
+  );
+}
+
 function Logo() {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
-      <rect width="26" height="26" rx="8" fill="var(--color-accent)" />
-      <path d="M6 19 C 10 19, 10 8, 14 8 S 18 13, 20 7" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <circle cx="20" cy="7" r="2.2" fill="var(--color-marker)" />
+    <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden className="transition-transform duration-300 group-hover:-rotate-6">
+      <rect x="1" y="1" width="24" height="24" rx="7" fill="var(--color-accent)" stroke="var(--color-paper)" strokeWidth="1.5" />
+      <path d="M6 19 C 10 19, 10 8, 14 8 S 18 13, 20 7" pathLength="1" className="path-draw" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <circle cx="20" cy="7" r="2.6" fill="var(--color-marker)" className="pin-pop" style={{ "--d": "1.2s" }} />
     </svg>
   );
 }

@@ -1,8 +1,8 @@
-import { Inter, Fraunces } from "next/font/google";
+import { Public_Sans, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
+const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-public" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", weight: ["500", "700", "800"] });
 
 export const metadata = {
   title: "Pathwise — your AI career companion",
@@ -12,7 +12,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${publicSans.variable} ${bricolage.variable}`}>
       <body>{children}</body>
     </html>
   );

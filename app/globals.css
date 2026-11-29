@@ -1,24 +1,37 @@
 @import "tailwindcss";
 
+/* A printed trail map on a sage desk (#868C6E): cream sheets with ink outlines and hard print shadows,
+   slate violet (#6F6E8C) for the path and actions, lime (#AAC832) for "you are here" highlights,
+   olive (#7B8C38) for text that needs the green family at readable contrast. */
 @theme {
-  --color-paper: #f6f3ec;
-  --color-card: #fffdf8;
-  --color-ink: #1d1c1a;
-  --color-muted: #6b675f;
-  --color-line: #e4ded2;
-  --color-accent: #1f5f4f;
-  --color-accent-soft: #dcebe4;
-  --color-marker: #e9a23b;
-  --color-marker-soft: #fbecd2;
-  --color-danger: #b4472f;
-  --color-danger-soft: #f6e0d9;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --color-olive: #7b8c38;
+}
+@theme {
+  --color-desk: #868c6e;
+  --color-desk-deep: #5f6449;
+  --color-paper: #f5f1e4;
+  --color-card: #fffdf6;
+  --color-ink: #16181d;
+  --color-muted: #5a5c52;
+  --color-line: #d9d3bf;
+  --color-accent: #6f6e8c;
+  --color-accent-deep: #4f4e68;
+  --color-accent-soft: #e4e3ee;
+  --color-marker: #aac832;
+  --color-marker-soft: #ecf3cf;
+  --color-danger: #c4452b;
+  --color-danger-soft: #f9dfd6;
+  --font-sans: var(--font-public), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Arial Narrow", sans-serif;
+  --shadow-print: 5px 5px 0 0 #16181d;
+  --shadow-print-sm: 3px 3px 0 0 #16181d;
 }
 
-html,
-body {
-  background: var(--color-paper);
+html {
+  /* Map grid dots, so the desk reads as a surface, not empty margin. */
+  background-color: var(--color-desk);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-desk-deep) 70%, transparent) 1px, transparent 1.4px);
+  background-size: 14px 14px;
   color: var(--color-ink);
 }
 
@@ -29,44 +42,228 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-marker-soft);
+}
+
+@layer components {
 .input {
   width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  border: 2px solid var(--color-ink);
   background: #fff;
   padding: 0.55rem 0.8rem;
   font-size: 0.9rem;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.15s, transform 0.15s;
 }
 .input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  box-shadow: var(--shadow-print-sm);
+  transform: translate(-1px, -1px);
+}
+
+/* Printed card and pressable button. */
+.sheet {
+  background: var(--color-card);
+  border: 2px solid var(--color-ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow-print);
+}
+.press {
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-print-sm);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
+}
+.press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+.press:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 0 var(--color-ink);
+}
+.press:disabled {
+  box-shadow: none;
+  opacity: 0.45;
 }
 
 .marker {
-  background: linear-gradient(transparent 58%, var(--color-marker-soft) 58%);
+  background: linear-gradient(var(--color-marker-soft), var(--color-marker-soft)) no-repeat 0 62% / 100% 45%;
+  animation: sweep 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
+}
+@keyframes sweep {
+  from { background-size: 0% 45%; }
+}
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* ---------- Motion: only where something happens ---------- */
+
+/* Moving between steps: the new sheet fades up. */
+.page-in { animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Cards are dealt onto the desk one after another. */
+.deal-in {
+  animation: deal-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 85ms);
 }
-.rise {
-  animation: rise 0.35s ease-out both;
+@keyframes deal-in {
+  from { opacity: 0; transform: translateY(14px) rotate(-0.8deg); box-shadow: 10px 10px 0 0 var(--color-ink); }
+}
+
+/* Meters and gap bars grow from the left in sequence. */
+.bar-grow {
+  transform-origin: left;
+  animation: bar-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+@keyframes bar-grow { from { transform: scaleX(0); } }
+
+/* The "need" tick on a gap bar drops in after the bar fills. */
+.pin-drop {
+  animation: pin-drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 700ms);
+}
+@keyframes pin-drop { from { opacity: 0; transform: translateY(-10px); } }
+
+/* Something earned lands like a rubber stamp. */
+.stamp {
+  animation: stamp 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.6); }
+  70% { opacity: 1; transform: rotate(-3deg) scale(0.96); }
+  100% { transform: rotate(-3deg) scale(1); }
+}
+
+/* A wrong answer shakes its head. */
+.shake { animation: shake 0.4s ease-in-out; }
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+/* A right answer pops. */
+.pop { animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pop { 50% { transform: scale(1.03); } }
+
+/* Ticking a task: the box fills, the tick is drawn. */
+.tick-path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: draw 0.35s ease-out 0.05s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Task text gets a pen strike when done. */
+.strike {
+  background: linear-gradient(var(--color-ink), var(--color-ink)) no-repeat 0 55% / 100% 1.5px;
+  animation: strike 0.4s ease-out both;
+  color: var(--color-muted);
+}
+@keyframes strike { from { background-size: 0% 1.5px; } }
+
+/* The route line along the roadmap draws itself down the page. */
+.route-draw {
+  transform-origin: top;
+  animation: route-draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+@keyframes route-draw { from { transform: scaleY(0); } }
+
+/* SVG paths that draw on (hero route, loaders). pathLength="1" on the element. */
+.path-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.6s cubic-bezier(0.5, 0.1, 0.3, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+.pin-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pin-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes pin-pop { from { opacity: 0; transform: translateY(-8px) scale(0.4); } }
+
+/* Loader: a dashed trail keeps walking. */
+.trail-walk {
+  stroke-dasharray: 0.04 0.03;
+  animation: trail 1.2s linear infinite;
+}
+@keyframes trail { to { stroke-dashoffset: -0.07; } }
+.walker {
+  offset-rotate: 0deg;
+  animation: walk 2.4s ease-in-out infinite alternate;
+}
+@keyframes walk { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+/* Loader lines appear one after another. */
+.line-in {
+  animation: fade-up 0.5s ease-out both;
+  animation-delay: calc(var(--i, 0) * 1.4s + 0.4s);
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } }
+
+/* Roadmap updated: changed items flash marker yellow once. */
+.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 30% { background-color: var(--color-marker-soft); } }
+
+/* Toast / banners slide down in. */
+.drop-in { animation: drop-in 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-12px); } }
+
+/* Gentle float on the hero pin. */
+.bob { animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+
+/* Coach panel unfolds from the button. */
+.unfold {
+  transform-origin: bottom right;
+  animation: unfold 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes unfold { from { opacity: 0; transform: scale(0.85) translateY(10px); } }
+
+/* Chat bubbles. */
+.bubble-in { animation: bubble-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+.dot-typing span {
+  display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-muted);
+  margin: 0 2px;
+  animation: typing 1s ease-in-out infinite;
+}
+.dot-typing span:nth-child(2) { animation-delay: 0.15s; }
+.dot-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 30% { transform: translateY(-4px); opacity: 1; } 0%, 60%, 100% { opacity: 0.4; } }
+
+/* Celebration: a few confetti chips fly out. */
+.burst { position: relative; }
+.burst i {
+  position: absolute; left: 50%; top: 50%;
+  width: 7px; height: 11px; border-radius: 2px;
+  animation: burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  opacity: 0;
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise {
-    animation: none;
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
   }
+  .walker { animation: none; offset-distance: 50%; }
 }
