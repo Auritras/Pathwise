@@ -31,7 +31,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (saved) setS({ ...EMPTY, ...saved });
+      if (saved) setS({ ...EMPTY, ...saved, step: "dashboard" }); // always land on the home dashboard
     } catch {}
     setReady(true);
   }, []);
