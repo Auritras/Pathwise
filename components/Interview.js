@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, Card, ErrorBox, SectionHeader, Spinner, Tag, Thinking, useAI } from "./ui";
+import { Button, Card, ErrorBox, Rich, SectionHeader, Spinner, Tag, Thinking, useAI } from "./ui";
 
 export default function Interview({ s, update }) {
   const { role, profile, analysis, interview } = s;
@@ -83,7 +83,7 @@ function Question({ q, role }) {
         <Tag tone={q.type === "technical" ? "warn" : q.type === "project" ? "good" : "plain"}>{q.type}</Tag>
         <span className="text-xs text-muted">{q.why}</span>
       </div>
-      <h3 className="font-medium">{q.question}</h3>
+      <h3 className="font-medium"><Rich text={q.question} /></h3>
       <p className="mt-2 text-sm text-muted"><b className="text-ink">Hint:</b> {q.hint}</p>
       {!open ? (
         <button onClick={() => setOpen(true)} className="mt-3 text-sm font-medium text-accent underline-offset-2 hover:underline">

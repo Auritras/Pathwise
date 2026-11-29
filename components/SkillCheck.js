@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, Card, ErrorBox, Meter, SectionHeader, Tag, Thinking, useAI } from "./ui";
+import { Button, Card, ErrorBox, Meter, Rich, SectionHeader, Tag, Thinking, useAI } from "./ui";
 
 // Flow: confidence self-rating → AI-written quiz → results → AI gap analysis.
 export default function SkillCheck({ s, update, go }) {
@@ -123,7 +123,7 @@ export default function SkillCheck({ s, update, go }) {
             <span className="flex gap-1.5"><Tag>{q.skill}</Tag><Tag tone={q.level === "hard" ? "bad" : q.level === "medium" ? "warn" : "good"}>{q.level}</Tag></span>
           </div>
           <Meter value={idx} max={s.quiz.length} />
-          <h2 className="mt-5 mb-4 text-lg font-medium whitespace-pre-wrap">{q.question}</h2>
+          <h2 className="mt-5 mb-4 text-lg font-medium whitespace-pre-wrap"><Rich text={q.question} /></h2>
           <div className="grid gap-2">
             {q.options.map((o, i) => {
               const state = !answered ? "idle" : i === q.answer ? "right" : i === picked ? "wrong" : "idle";
@@ -137,14 +137,14 @@ export default function SkillCheck({ s, update, go }) {
                   }`}
                 >
                   <span className="mr-2 font-semibold text-muted">{"ABCD"[i]}</span>
-                  {o}
+                  <Rich text={o} />
                 </button>
               );
             })}
           </div>
           {answered && (
             <div className="rise mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted">{picked === q.answer ? "Correct. " : "Not quite. "}{q.explain}</p>
+              <p className="text-sm text-muted">{picked === q.answer ? "Correct. " : "Not quite. "}<Rich text={q.explain} /></p>
               <Button onClick={next}>{idx + 1 < s.quiz.length ? "Next →" : "See results →"}</Button>
             </div>
           )}

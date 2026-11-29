@@ -38,13 +38,13 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 ## Tech stack
 
 - **Next.js 15** (App Router, React 19) + **Tailwind CSS v4**
-- **Google Gemini API** (`gemini-2.5-flash`, free tier via Google AI Studio) called from a server-side API route (`app/api/ai/route.js`), so the key is never exposed to the browser
+- **Google Gemini API** (`gemini-3.5-flash` with low thinking for speed, free tier via Google AI Studio) called from a server-side API route (`app/api/ai/route.js`), so the key is never exposed to the browser
 - JSON-mode prompting with per-feature prompt templates (`lib/prompts.js`)
 - `localStorage` for persistence (no database needed)
 - Deployed on **Vercel** (free Hobby plan)
 
 ### AI tools / APIs used
-- **Google Gemini API** (`gemini-2.5-flash`, falls back to `gemini-flash-latest`) for career matching, quiz generation, gap analysis, roadmap generation, adaptive re-planning, interview questions, answer feedback and coach chat.
+- **Google Gemini API** (`gemini-3.5-flash`, falls back to `gemini-3.1-flash-lite` if the primary is busy, slow or rate-limited) for career matching, quiz generation, gap analysis, roadmap generation, adaptive re-planning, interview questions, answer feedback and coach chat.
 - Built with help from **Claude Code** (AI coding assistant).
 
 ## Run locally

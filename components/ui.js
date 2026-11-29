@@ -47,6 +47,20 @@ export function Button({ children, variant = "primary", className = "", ...props
   );
 }
 
+/** Renders `inline code` and ```blocks``` from AI text. */
+export function Rich({ text }) {
+  const parts = String(text ?? "").split(/(```[\s\S]*?```|`[^`\n]+`)/g);
+  return parts.map((p, i) =>
+    p.startsWith("```") ? (
+      <pre key={i} className="my-2 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-[13px] text-paper">{p.replace(/^```\w*\n?|```$/g, "")}</pre>
+    ) : p.startsWith("`") && p.endsWith("`") && p.length > 1 ? (
+      <code key={i} className="rounded bg-paper px-1 py-0.5 font-mono text-[0.9em]">{p.slice(1, -1)}</code>
+    ) : (
+      <span key={i}>{p}</span>
+    )
+  );
+}
+
 export function Card({ children, className = "" }) {
   return <div className={`rounded-2xl border border-line bg-card p-5 sm:p-6 ${className}`}>{children}</div>;
 }
