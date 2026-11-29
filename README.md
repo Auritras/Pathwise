@@ -12,7 +12,7 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 
 **▶ [Watch the working demo](REPLACE_WITH_GOOGLE_DRIVE_LINK)**
 
-🌐 **Live app:** REPLACE_WITH_VERCEL_URL
+🌐 **Live app:** https://pathwise-mauve-mu.vercel.app
 
 ## Features
 
