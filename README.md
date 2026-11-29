@@ -36,7 +36,9 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 - **Free to run:** Google Gemini free tier + Vercel Hobby. No sign-up, and data stays in the browser.
 - **Crafted UI:** a printed trail-map look with motion that means something — the route draws itself, milestones get stamped, the roadmap re-routes.
 
-
+### Future scope
+- Accounts + cloud sync (e.g. Supabase free tier) so progress follows you across devices.
+- Live job-posting data to keep role skill requirements current.
 
 ## Tech stack
 
