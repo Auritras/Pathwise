@@ -10,7 +10,7 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 
 ## 🎥 Demo video
 
-**▶ [Watch the working demo](REPLACE_WITH_GOOGLE_DRIVE_LINK)**
+**▶ [Watch the working demo](https://drive.google.com/file/d/10SNsqmWvn-CcSGKRFprLb9Th6qjP6GUV/view?usp=sharing)**
 
 🌐 **Live app:** https://pathwise-mauve-mu.vercel.app
 
@@ -18,14 +18,14 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 
 | # | Feature | What the AI does |
 |---|---------|------------------|
-| 1 | **Onboarding** | Education, skills, interests, goal, weekly hours, timeline (one-click sample profile for demos) |
+| 1 | **Profile** | Education, skills, interests, goal, weekly hours, timeline. Lives behind the avatar in the header (one-click sample student for demos) |
 | 2 | **Career discovery** | Recommends 3 roles with a 0–100 fit score, *why it fits you*, skills you already have, day-in-the-life and Indian market outlook |
 | 3 | **Skill check** | You rate your confidence per skill, then take an 8-question quiz the AI writes for your target role (mixed difficulty, verifies the skills you listed) |
 | 4 | **Gap analysis** | Combines quiz evidence with self-ratings → readiness score, per-skill *you now vs. role needs* chart, top gaps, and a calibration insight (e.g. *"you rated statistics 4/5 but missed both questions"*) |
 | 5 | **Personalised roadmap** | Phases + concrete tasks with hour estimates that fit your weekly budget, free resources, and checkable milestones. Skips what you already know |
 | 6 | **Adaptive re-planning** | Weekly check-in: tell Pathwise how it's going and it re-plans the remaining work (adds stretch tasks if you're ahead, simplifies if you're stuck) while keeping completed tasks |
 | 7 | **Project recommendations** | 3 portfolio projects of rising difficulty, each tied to your gaps, with build steps and a "stand out to recruiters" tip |
-| 8 | **Progress dashboard** | Tasks, hours invested, milestones, phase-by-phase progress, projected readiness and time left at your pace |
+| 8 | **Home dashboard** | Welcome screen for new visitors; for returning students: your next step, journey tracker, tasks, hours, milestones, phase-by-phase progress, projected readiness and time left at your pace |
 | 9 | **Interview prep** | Questions weighted toward *your* gaps; write an answer and get a score, feedback and a model answer |
 | 10 | **AI career coach** | Floating chat that knows your profile, gaps and progress |
 
@@ -34,6 +34,9 @@ Pathwise takes a student from *"I don't know what to do with my career"* to a **
 - **Adaptive roadmap:** the plan changes as you progress, so it doesn't go stale.
 - **Honest and specific:** every recommendation cites the student's own profile or quiz results.
 - **Free to run:** Google Gemini free tier + Vercel Hobby. No sign-up, and data stays in the browser.
+- **Crafted UI:** a printed trail-map look with motion that means something — the route draws itself, milestones get stamped, the roadmap re-routes.
+
+
 
 ## Tech stack
 
