@@ -59,7 +59,7 @@ export default function Interview({ s, update }) {
               ))}
             </ul>
           </Card>
-          <Button variant="ghost" className="w-full" onClick={() => update({ interview: null })}>New set of questions</Button>
+          <Button variant="ghost" className="w-full" onClick={() => { update({ interview: null }); load(); }}>New set of questions</Button>
         </div>
       </div>
     </div>
