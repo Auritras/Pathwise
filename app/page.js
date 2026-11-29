@@ -12,15 +12,21 @@ import Coach from "@/components/Coach";
 
 const KEY = "pathwise:v1";
 
+// unlocked: can be opened. finished: the student has completed it (only then does it get a tick).
 const STEPS = [
-  { id: "dashboard", label: "Dashboard", unlocked: () => true, home: true },
-  { id: "careers", label: "Career paths", unlocked: (s) => !!s.match },
-  { id: "skills", label: "Skill check", unlocked: (s) => !!s.role },
-  { id: "gaps", label: "Gap analysis", unlocked: (s) => !!s.analysis },
-  { id: "roadmap", label: "Roadmap", unlocked: (s) => !!s.plan },
-  { id: "projects", label: "Projects", unlocked: (s) => !!s.plan },
-  { id: "interview", label: "Interview prep", unlocked: (s) => !!s.role },
+  { id: "dashboard", label: "Dashboard", unlocked: () => true, finished: () => false, home: true },
+  { id: "careers", label: "Career paths", unlocked: (s) => !!s.match, finished: (s) => !!s.role },
+  { id: "skills", label: "Skill check", unlocked: (s) => !!s.role, finished: (s) => !!s.answers },
+  { id: "gaps", label: "Gap analysis", unlocked: (s) => !!s.analysis, finished: (s) => !!s.plan },
+  { id: "roadmap", label: "Roadmap", unlocked: (s) => !!s.plan, finished: (s) => roadmapDone(s) },
+  { id: "projects", label: "Projects", unlocked: (s) => !!s.plan, finished: (s) => roadmapDone(s) },
+  { id: "interview", label: "Interview prep", unlocked: (s) => !!s.role, finished: (s) => !!s.interview },
 ];
+
+function roadmapDone(s) {
+  const tasks = (s.plan?.phases || []).flatMap((p) => p.tasks);
+  return tasks.length > 0 && tasks.every((t) => s.done?.[t.title]);
+}
 
 const EMPTY = { step: "dashboard", profile: null, match: null, role: null, quiz: null, answers: null, analysis: null, plan: null, done: {}, replanMsg: "", interview: null, chat: [] };
 
@@ -129,6 +135,7 @@ export default function Home() {
 function StepPill({ st, i, s, go, vertical }) {
   const open = st.unlocked(s);
   const active = s.step === st.id;
+  const finished = open && st.finished(s);
   return (
     <button
       disabled={!open}
@@ -140,10 +147,10 @@ function StepPill({ st, i, s, go, vertical }) {
     >
       <span
         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-bold transition-colors duration-300 ${
-          active ? "border-marker bg-marker text-ink" : open ? "border-ink bg-accent text-white" : "border-line bg-card text-muted"
+          active ? "border-marker bg-marker text-ink" : finished ? "border-ink bg-accent text-white" : open ? "border-accent bg-card text-accent" : "border-line bg-card text-muted"
         }`}
       >
-        {st.home ? "⌂" : open && !active ? "✓" : i}
+        {st.home ? "⌂" : finished && !active ? "✓" : i}
       </span>
       {st.label}
     </button>

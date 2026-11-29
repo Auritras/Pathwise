@@ -117,7 +117,7 @@ export function Thinking({ lines }) {
   const d = "M 10 46 C 60 46, 70 12, 120 14 S 180 50, 230 30 S 290 8, 310 18";
   return (
     <Card className="page-in overflow-hidden">
-      <svg viewBox="0 0 320 60" className="mb-4 h-16 w-full" aria-hidden>
+      <svg viewBox="0 0 320 60" className="mx-auto mb-4 block h-16 w-full max-w-md" aria-hidden>
         <path d={d} pathLength="1" fill="none" stroke="var(--color-line)" strokeWidth="3" strokeLinecap="round" />
         <path d={d} pathLength="1" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" className="trail-walk" />
         <circle cx="310" cy="18" r="6" fill="var(--color-marker)" stroke="var(--color-ink)" strokeWidth="2" />
@@ -126,10 +126,9 @@ export function Thinking({ lines }) {
           <circle r="2.5" fill="var(--color-paper)" />
         </g>
       </svg>
-      <div role="status" className="space-y-2">
+      <div role="status" className="flex flex-col items-center gap-2 text-center">
         {lines.map((l, i) => (
-          <p key={l} className={`line-in flex items-center gap-2 ${i === 0 ? "font-display text-lg" : "text-sm text-muted"}`} style={{ "--i": i }}>
-            {i > 0 && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
+          <p key={l} className={`line-in ${i === 0 ? "mb-1 font-display text-xl font-bold" : "text-sm text-muted"}`} style={{ "--i": i }}>
             {l}
           </p>
         ))}
