@@ -95,12 +95,18 @@ body {
   opacity: 0.45;
 }
 
+/* A solid lime highlighter stroke across the lower half of the words, swept in left to right. */
 .marker {
-  background: linear-gradient(var(--color-marker-soft), var(--color-marker-soft)) no-repeat 0 62% / 100% 45%;
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+  border-radius: 0.12em;
+  background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat 0 88% / 100% 48%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   animation: sweep 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.35s both;
 }
 @keyframes sweep {
-  from { background-size: 0% 45%; }
+  from { background-size: 0% 48%; }
 }
 }
 
